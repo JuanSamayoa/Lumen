@@ -1,0 +1,22 @@
+# Configuración del espacio de trabajo de pnpm 12 para Lumen.
+
+# La raíz del repositorio se trata como un paquete más del workspace.
+packages:
+  - '.'
+
+# pnpm 12 exige autorizar explícitamente los scripts de build de las
+# dependencias. Sin esta lista, `pnpm install` falla con
+# ERR_PNPM_IGNORED_BUILDS (esbuild y es5-ext).
+allowBuilds:
+  esbuild: true
+  es5-ext: true
+
+# Excepciones a la cuarentena de versiones recientes (minimumReleaseAge).
+# Se conservan porque Svelte y su plugin de Vite son versiones muy nuevas.
+minimumReleaseAgeExclude:
+  - '@sveltejs/vite-plugin-svelte@7.3.3'
+  - svelte@5.60.1
+
+# Solo si la cuarentena de versiones recientes bloquea la instalación,
+# descomenta la siguiente línea para desactivar el modo estricto:
+# minimumReleaseAgeStrict: false

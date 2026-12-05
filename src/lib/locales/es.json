@@ -1,0 +1,117 @@
+{
+  "app": {
+    "tagline": "Reproductor M3U"
+  },
+  "actions": {
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "toggleSidebar": "Mostrar u ocultar la lista",
+    "chooseList": "Cambiar de lista"
+  },
+  "toolbar": {
+    "sourceLabel": "Origen de la lista",
+    "tabM3u": "M3U / URL",
+    "tabXtream": "Xtream Codes",
+    "urlLabel": "URL de la lista M3U",
+    "urlPlaceholder": "https://ejemplo.com/lista.m3u",
+    "load": "Cargar",
+    "loading": "Cargando…",
+    "file": "Abrir .m3u",
+    "localFiles": "Añadir videos locales",
+    "xtreamServer": "Servidor",
+    "xtreamServerPlaceholder": "http://servidor:8080",
+    "xtreamUser": "Usuario",
+    "xtreamUserPlaceholder": "usuario",
+    "xtreamPassword": "Contraseña",
+    "xtreamPasswordPlaceholder": "contraseña",
+    "connect": "Conectar",
+    "connecting": "Conectando…"
+  },
+  "playlist": {
+    "title": "Lista",
+    "all": "Todos",
+    "favorites": "Favoritos",
+    "recents": "Recientes",
+    "addToFavorites": "Añadir a favoritos",
+    "removeFromFavorites": "Quitar de favoritos",
+    "noFavorites": "Aún no tienes favoritos",
+    "noFavoritesHint": "Pulsa la estrella de un canal para guardarlo aquí.",
+    "noRecents": "Aún no hay recientes",
+    "noRecentsHint": "Los canales que reproduzcas aparecerán aquí.",
+    "search": "Buscar canales…",
+    "channels": "{count, plural, one {# canal} other {# canales}}",
+    "empty": "Aún no hay listas cargadas",
+    "emptyHint": "Abre un archivo .m3u, pega una URL o añade videos locales.",
+    "noResults": "Sin resultados para «{query}»",
+    "untitled": "Lista sin nombre",
+    "local": "Archivos locales",
+    "localItem": "Archivo local",
+    "hls": "HLS",
+    "stream": "Stream",
+    "deleteList": "Borrar lista",
+    "deleteListConfirm": "¿Borrar la lista «{name}»? Se eliminarán {count} canales y no se podrá deshacer.",
+    "deleteAll": "Borrar todo",
+    "deleteAllConfirm": "¿Borrar TODOS los datos? Se eliminarán todas las listas, canales, favoritos e historial. Esta acción no se puede deshacer."
+  },
+  "player": {
+    "nowPlaying": "Reproductor",
+    "empty": "Selecciona un canal para empezar",
+    "emptyHint": "Elige un elemento de la lista de la derecha.",
+    "pictureInPicture": "Imagen en imagen",
+    "pipUnsupported": "Este navegador no soporta imagen en imagen.",
+    "pipFailed": "No se pudo activar la imagen en imagen.",
+    "mediaSessionAlbum": "Lumen",
+    "softwareLoading": "Preparando decodificación por software para «{title}»…",
+    "softwareMode": "Decodificación por software",
+    "softwareFailedTitle": "Formato no compatible",
+    "softwareFailed": "No se pudo decodificar «{title}» ni con FFmpeg/WebCodecs. El archivo puede estar dañado o usar un códec exótico.",
+    "retry": "Reintentar",
+    "tracks": "Pistas de audio y subtítulos",
+    "audio": "Audio",
+    "subtitles": "Subtítulos",
+    "subtitlesOff": "Desactivados",
+    "addSubtitle": "Añadir subtítulo (.vtt/.srt)"
+  },
+  "errors": {
+    "cors": "No se pudo descargar la lista. El servidor puede estar bloqueando la petición (CORS) o la URL no responde.",
+    "emptyUrl": "Escribe una URL válida.",
+    "parse": "No se pudo leer la lista. Comprueba que sea un archivo M3U válido.",
+    "loadFailed": "El servidor respondió con un error ({status}). Comprueba la URL.",
+    "playback": "No se pudo reproducir «{title}». Formato no soportado o stream caído.",
+    "xtreamFields": "Completa el servidor, el usuario y la contraseña.",
+    "xtreamServer": "La dirección del servidor no es válida.",
+    "playerInit": "No se pudo iniciar el reproductor. Recarga la página."
+  },
+  "toasts": {
+    "loaded": "Lista cargada: {count, plural, one {# canal} other {# canales}}",
+    "localAdded": "{count, plural, one {# archivo local añadido} other {# archivos locales añadidos}} a la sesión",
+    "listDeleted": "Lista borrada",
+    "undo": "Deshacer",
+    "dataCleared": "Datos borrados",
+    "dismiss": "Descartar aviso"
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "close": "Cerrar atajos",
+    "playPause": "Reproducir o pausar",
+    "space": "Espacio",
+    "seekBack": "Retroceder 10 s",
+    "seekForward": "Avanzar 10 s",
+    "volumeUp": "Subir volumen 10 %",
+    "volumeDown": "Bajar volumen 10 %",
+    "fullscreen": "Pantalla completa",
+    "mute": "Silenciar",
+    "pip": "Imagen en imagen",
+    "help": "Mostrar u ocultar esta ayuda",
+    "hint": "Pulsa «?» en cualquier momento para ver los atajos."
+  },
+  "theme": {
+    "toLight": "Cambiar a modo claro",
+    "toDark": "Cambiar a modo oscuro"
+  },
+  "language": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English"
+  }
+}

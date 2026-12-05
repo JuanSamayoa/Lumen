@@ -1,0 +1,117 @@
+{
+  "app": {
+    "tagline": "M3U player"
+  },
+  "actions": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "toggleSidebar": "Show or hide the playlist",
+    "chooseList": "Switch playlist"
+  },
+  "toolbar": {
+    "sourceLabel": "Playlist source",
+    "tabM3u": "M3U / URL",
+    "tabXtream": "Xtream Codes",
+    "urlLabel": "M3U playlist URL",
+    "urlPlaceholder": "https://example.com/playlist.m3u",
+    "load": "Load",
+    "loading": "Loading…",
+    "file": "Open .m3u",
+    "localFiles": "Add local videos",
+    "xtreamServer": "Server",
+    "xtreamServerPlaceholder": "http://server:8080",
+    "xtreamUser": "Username",
+    "xtreamUserPlaceholder": "username",
+    "xtreamPassword": "Password",
+    "xtreamPasswordPlaceholder": "password",
+    "connect": "Connect",
+    "connecting": "Connecting…"
+  },
+  "playlist": {
+    "title": "Playlist",
+    "all": "All",
+    "favorites": "Favorites",
+    "recents": "Recents",
+    "addToFavorites": "Add to favorites",
+    "removeFromFavorites": "Remove from favorites",
+    "noFavorites": "No favorites yet",
+    "noFavoritesHint": "Tap a channel's star to save it here.",
+    "noRecents": "No recent channels yet",
+    "noRecentsHint": "Channels you play will appear here.",
+    "search": "Search channels…",
+    "channels": "{count, plural, one {# channel} other {# channels}}",
+    "empty": "No playlists loaded yet",
+    "emptyHint": "Open an .m3u file, paste a URL, or add local videos.",
+    "noResults": "No results for “{query}”",
+    "untitled": "Untitled playlist",
+    "local": "Local files",
+    "localItem": "Local file",
+    "hls": "HLS",
+    "stream": "Stream",
+    "deleteList": "Delete list",
+    "deleteListConfirm": "Delete list “{name}”? {count} channels will be removed and this cannot be undone.",
+    "deleteAll": "Delete all",
+    "deleteAllConfirm": "Delete ALL data? All playlists, channels, favorites and history will be removed. This cannot be undone."
+  },
+  "player": {
+    "nowPlaying": "Player",
+    "empty": "Select a channel to start",
+    "emptyHint": "Pick an item from the playlist on the right.",
+    "pictureInPicture": "Picture in picture",
+    "pipUnsupported": "This browser does not support picture in picture.",
+    "pipFailed": "Picture in picture could not be enabled.",
+    "mediaSessionAlbum": "Lumen",
+    "softwareLoading": "Preparing software decoding for “{title}”…",
+    "softwareMode": "Software decoding",
+    "softwareFailedTitle": "Unsupported format",
+    "softwareFailed": "“{title}” could not be decoded even with FFmpeg/WebCodecs. The file may be damaged or use an exotic codec.",
+    "retry": "Retry",
+    "tracks": "Audio and subtitle tracks",
+    "audio": "Audio",
+    "subtitles": "Subtitles",
+    "subtitlesOff": "Off",
+    "addSubtitle": "Add subtitle (.vtt/.srt)"
+  },
+  "errors": {
+    "cors": "The playlist could not be downloaded. The server may be blocking the request (CORS) or the URL is unreachable.",
+    "emptyUrl": "Enter a valid URL.",
+    "parse": "The playlist could not be read. Check that it is a valid M3U file.",
+    "loadFailed": "The server responded with an error ({status}). Check the URL.",
+    "playback": "“{title}” could not be played. Unsupported format or stream is down.",
+    "xtreamFields": "Fill in the server, username and password.",
+    "xtreamServer": "The server address is not valid.",
+    "playerInit": "The player could not start. Reload the page."
+  },
+  "toasts": {
+    "loaded": "Playlist loaded: {count, plural, one {# channel} other {# channels}}",
+    "localAdded": "{count, plural, one {# local file added} other {# local files added}} to this session",
+    "listDeleted": "List deleted",
+    "undo": "Undo",
+    "dataCleared": "Data cleared",
+    "dismiss": "Dismiss notice"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "close": "Close shortcuts",
+    "playPause": "Play or pause",
+    "space": "Space",
+    "seekBack": "Seek back 10 s",
+    "seekForward": "Seek forward 10 s",
+    "volumeUp": "Volume up 10%",
+    "volumeDown": "Volume down 10%",
+    "fullscreen": "Fullscreen",
+    "mute": "Mute",
+    "pip": "Picture in picture",
+    "help": "Show or hide this help",
+    "hint": "Press “?” any time to see the shortcuts."
+  },
+  "theme": {
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
+  },
+  "language": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English"
+  }
+}
