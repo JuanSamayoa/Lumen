@@ -1,7 +1,10 @@
 <script>
+  import { dismissOnOutsideClick } from '../utils/dialog.js';
   import { t } from '../stores/i18n.svelte.js';
 
   let { open = false, onclose = () => {} } = $props();
+
+  let dialogEl = $state(null);
 
   const rows = $derived([
     [t('shortcuts.space'), t('shortcuts.playPause')],
@@ -15,42 +18,54 @@
     ['P', t('shortcuts.pip')],
     ['?', t('shortcuts.help')]
   ]);
+
+  // El diálogo nativo aporta la capa superior, el foco atrapado y Esc; el
+  // efecto solo sincroniza el estado de Svelte con el elemento.
+  $effect(() => {
+    const el = dialogEl;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    else if (!open && el.open) el.close();
+  });
+
+  // Light-dismiss para navegadores sin `closedby` (Safari).
+  $effect(() => {
+    const el = dialogEl;
+    if (!el) return;
+    return dismissOnOutsideClick(el);
+  });
 </script>
 
-{#if open}
-  <div
-    class="modal"
-    role="presentation"
-    onclick={(event) => {
-      if (event.target === event.currentTarget) onclose();
-    }}
-  >
-    <div class="modal__card" role="dialog" aria-modal="true" aria-label={t('shortcuts.title')}>
-      <header class="modal__head">
-        <h2>{t('shortcuts.title')}</h2>
-        <button class="icon-btn" type="button" aria-label={t('shortcuts.close')} onclick={onclose}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M6 6l12 12M18 6L6 18"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-            />
-          </svg>
-        </button>
-      </header>
+<dialog
+  class="modal__card"
+  bind:this={dialogEl}
+  closedby="any"
+  aria-labelledby="shortcuts-title"
+  onclose={onclose}
+>
+  <header class="modal__head">
+    <h2 id="shortcuts-title">{t('shortcuts.title')}</h2>
+    <button class="icon-btn" type="button" aria-label={t('shortcuts.close')} onclick={onclose}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M6 6l12 12M18 6L6 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </header>
 
-      <dl class="shortcuts">
-        {#each rows as [keys, label] (keys)}
-          <div class="shortcuts__row">
-            <dt><kbd>{keys}</kbd></dt>
-            <dd>{label}</dd>
-          </div>
-        {/each}
-      </dl>
+  <dl class="shortcuts">
+    {#each rows as [keys, label] (keys)}
+      <div class="shortcuts__row">
+        <dt><kbd>{keys}</kbd></dt>
+        <dd>{label}</dd>
+      </div>
+    {/each}
+  </dl>
 
-      <p class="modal__hint">{t('shortcuts.hint')}</p>
-    </div>
-  </div>
-{/if}
+  <p class="modal__hint">{t('shortcuts.hint')}</p>
+</dialog>

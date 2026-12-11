@@ -5,11 +5,14 @@
   "actions": {
     "close": "Cerrar",
     "cancel": "Cancelar",
+    "more": "Más opciones",
     "toggleSidebar": "Mostrar u ocultar la lista",
-    "chooseList": "Cambiar de lista"
+    "chooseList": "Cambiar de lista",
+    "skipToContent": "Saltar al contenido"
   },
   "toolbar": {
     "sourceLabel": "Origen de la lista",
+    "add": "Añadir lista",
     "tabM3u": "M3U / URL",
     "tabXtream": "Xtream Codes",
     "urlLabel": "URL de la lista M3U",
@@ -50,13 +53,20 @@
     "stream": "Stream",
     "deleteList": "Borrar lista",
     "deleteListConfirm": "¿Borrar la lista «{name}»? Se eliminarán {count} canales y no se podrá deshacer.",
-    "deleteAll": "Borrar todo",
-    "deleteAllConfirm": "¿Borrar TODOS los datos? Se eliminarán todas las listas, canales, favoritos e historial. Esta acción no se puede deshacer."
+    "deleteAll": "Borrar todos los datos",
+    "deleteAllConfirm": "¿Borrar TODOS los datos? Se eliminarán todas las listas, canales, favoritos e historial. Esta acción no se puede deshacer.",
+    "hideChannel": "Ocultar canal",
+    "showChannel": "Mostrar canal",
+    "hideGroup": "Ocultar grupo",
+    "showGroup": "Mostrar grupo",
+    "showHidden": "Mostrar ocultos",
+    "hideHidden": "Ocultar ocultos",
+    "allHidden": "Todos los canales están ocultos"
   },
   "player": {
     "nowPlaying": "Reproductor",
     "empty": "Selecciona un canal para empezar",
-    "emptyHint": "Elige un elemento de la lista de la derecha.",
+    "emptyHint": "Selecciona un canal de la lista.",
     "pictureInPicture": "Imagen en imagen",
     "pipUnsupported": "Este navegador no soporta imagen en imagen.",
     "pipFailed": "No se pudo activar la imagen en imagen.",
@@ -70,7 +80,10 @@
     "audio": "Audio",
     "subtitles": "Subtítulos",
     "subtitlesOff": "Desactivados",
-    "addSubtitle": "Añadir subtítulo (.vtt/.srt)"
+    "addSubtitle": "Añadir subtítulo (.vtt/.srt)",
+    "qr": "Compartir con QR",
+    "qrTitle": "Abrir en otro dispositivo",
+    "qrHint": "Escanea el código con el móvil o con VLC para abrir esta señal."
   },
   "errors": {
     "cors": "No se pudo descargar la lista. El servidor puede estar bloqueando la petición (CORS) o la URL no responde.",
@@ -80,7 +93,10 @@
     "playback": "No se pudo reproducir «{title}». Formato no soportado o stream caído.",
     "xtreamFields": "Completa el servidor, el usuario y la contraseña.",
     "xtreamServer": "La dirección del servidor no es válida.",
-    "playerInit": "No se pudo iniciar el reproductor. Recarga la página."
+    "playerInit": "No se pudo iniciar el reproductor. Recarga la página.",
+    "qr": "No se pudo generar el código QR.",
+    "timeout": "El servidor tardó demasiado en responder. Comprueba la URL o inténtalo de nuevo.",
+    "storageFull": "El almacenamiento del navegador está lleno. Borra alguna lista para seguir guardando cambios."
   },
   "toasts": {
     "loaded": "Lista cargada: {count, plural, one {# canal} other {# canales}}",
@@ -88,6 +104,9 @@
     "listDeleted": "Lista borrada",
     "undo": "Deshacer",
     "dataCleared": "Datos borrados",
+    "backupExported": "Copia de seguridad descargada",
+    "backupImported": "Copia restaurada: {lists} listas, {channels} canales",
+    "backupInvalid": "El archivo no es una copia de seguridad válida de Lumen.",
     "dismiss": "Descartar aviso"
   },
   "shortcuts": {
@@ -107,7 +126,31 @@
   },
   "theme": {
     "toLight": "Cambiar a modo claro",
-    "toDark": "Cambiar a modo oscuro"
+    "toDark": "Cambiar a modo oscuro",
+    "accent": "Color de acento"
+  },
+  "accent": {
+    "indigo": "Índigo",
+    "emerald": "Esmeralda",
+    "rose": "Rosa",
+    "amber": "Ámbar",
+    "sky": "Azul cielo"
+  },
+  "epg": {
+    "now": "Ahora",
+    "next": "Después"
+  },
+  "drop": {
+    "title": "Suelta para abrir",
+    "hint": "Listas .m3u/.m3u8 o videos locales",
+    "unsupported": "Formato no compatible. Suelta una lista .m3u/.m3u8 o un video."
+  },
+  "pwa": {
+    "install": "Instalar app"
+  },
+  "backup": {
+    "export": "Exportar copia de seguridad",
+    "import": "Importar copia de seguridad"
   },
   "language": {
     "label": "Idioma",

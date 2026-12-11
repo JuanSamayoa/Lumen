@@ -6,10 +6,12 @@
   import { pushToast } from '../stores/toasts.svelte.js';
   import { shouldUseSoftwareDecoder } from '../utils/videoCapabilities.js';
   import { read, write } from '../utils/storage.js';
+  import { dismissOnOutsideClick } from '../utils/dialog.js';
   import moviWasmUrl from 'movi-player/movi.wasm?url';
 
   // Canal seleccionado en la lista; el reproductor sigue este estado.
   const current = $derived(playlist.currentItem);
+  const epgUrl = $derived(playlist.activeList?.epgUrl ?? null);
 
   const PLAYER_OPTIONS = {
     controls: true,
@@ -18,7 +20,10 @@
     playsinline: true,
     controlBar: {
       // Se reemplaza por el botón propio para poder traducir su etiqueta.
-      pictureInPictureToggle: false
+      pictureInPictureToggle: false,
+      // Video.js renderiza dos "LIVE" (LiveDisplay y SeekToLive); dejar solo
+      // el nativo LiveDisplay evita el texto duplicado.
+      seekToLive: false
     },
     html5: {
       vhs: { overrideNative: true }
@@ -63,6 +68,21 @@
   // Persistencia de la última selección (lumen.audioLang / lumen.subLang).
   let audioLang = $state(read('audioLang', null));
   let subLang = $state(read('subLang', null));
+
+  // EPG (XMLTV) del canal actual. Se descarga en segundo plano, se cachea por
+  // URL y nunca bloquea la reproducción.
+  let epgData = $state(null);
+  let epgNow = $state(null);
+  let epgNext = $state(null);
+  let epgClock = $state(Date.now());
+  let epgLoadedUrl = null;
+  let qrOpen = $state(false);
+  let qrDataUrl = $state('');
+  let qrDialog = $state(null);
+  const epgCache = new Map();
+  const epgPending = new Map();
+  const EPG_MAX_CHANNELS = 800;
+  const EPG_MAX_PROGRAMMES = 5000;
 
   // Fallback por software: 'idle' | 'loading' | 'active' | 'error'.
   let fallbackState = $state('idle');
@@ -896,6 +916,176 @@
     setMediaSessionState('none');
   }
 
+  /** Genera el QR de la URL actual y abre el modal para compartirla. */
+  async function openQr() {
+    const item = current;
+    if (!item?.url) return;
+
+    qrOpen = true;
+    qrDataUrl = '';
+
+    try {
+      // Se importa bajo demanda: el chunk de qrcode no viaja en el inicial.
+      const { default: QRCode } = await import('qrcode');
+      qrDataUrl = await QRCode.toDataURL(item.url, {
+        width: 320,
+        margin: 2,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#08080b', light: '#ffffff' }
+      });
+    } catch {
+      qrOpen = false;
+      pushToast(t('errors.qr'), 'error');
+    }
+  }
+
+  /** Normaliza fechas XMLTV: `20261210120000 +0000`. */
+  function parseXmltvDate(value) {
+    if (!value) return NaN;
+    const match = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?$/.exec(
+      value.trim()
+    );
+    if (!match) return NaN;
+
+    const [, year, month, day, hour, minute, second, zone] = match;
+    let iso = `${year}-${month}-${day}T${hour}:${minute}:${second ?? '00'}`;
+    if (zone) iso += `${zone.slice(0, 3)}:${zone.slice(3)}`;
+
+    const parsed = Date.parse(iso);
+    if (Number.isFinite(parsed)) return parsed;
+    // Sin zona reconocible se interpreta como UTC para no perder el programa.
+    return Date.UTC(+year, +month - 1, +day, +hour, +minute, +(second ?? 0));
+  }
+
+  /**
+   * Parseo básico de XMLTV con DOMParser. Solo conserva identidades de canal
+   * y programas, y limita el número de nodos para que una guía enorme no
+   * bloquee el hilo principal.
+   */
+  function parseEpgXml(text) {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error('xml');
+
+    const displayNames = new Map();
+    const channelNodes = doc.querySelectorAll('channel');
+    const channelLimit = Math.min(channelNodes.length, EPG_MAX_CHANNELS);
+    for (let index = 0; index < channelLimit; index += 1) {
+      const node = channelNodes[index];
+      const id = (node.getAttribute('id') ?? '').trim();
+      if (!id) continue;
+      const names = [...node.querySelectorAll('display-name')]
+        .map((name) => (name.textContent ?? '').trim().toLowerCase())
+        .filter(Boolean);
+      if (names.length) displayNames.set(id, names);
+    }
+
+    const programmes = new Map();
+    const nodes = doc.querySelectorAll('programme');
+    const limit = Math.min(nodes.length, EPG_MAX_PROGRAMMES);
+    for (let index = 0; index < limit; index += 1) {
+      const node = nodes[index];
+      const channel = (node.getAttribute('channel') ?? '').trim();
+      if (!channel) continue;
+
+      const start = parseXmltvDate(node.getAttribute('start'));
+      if (!Number.isFinite(start)) continue;
+      const stop = parseXmltvDate(node.getAttribute('stop'));
+      const title = (node.querySelector('title')?.textContent ?? '').trim();
+      if (!title) continue;
+
+      const entry = {
+        start,
+        stop: Number.isFinite(stop) && stop > start ? stop : start + 30 * 60 * 1000,
+        title
+      };
+      const bucket = programmes.get(channel);
+      if (bucket) bucket.push(entry);
+      else programmes.set(channel, [entry]);
+    }
+
+    for (const list of programmes.values()) list.sort((a, b) => a.start - b.start);
+    return { displayNames, programmes };
+  }
+
+  /** Resuelve `url-tvg` relativo contra la URL de origen de la lista. */
+  function resolveEpgUrl(url) {
+    if (!url) return null;
+    const base = playlist.activeList?.sourceUrl;
+    try {
+      if (/^https?:\/\//i.test(url)) return url;
+      if (base && /^https?:\/\//i.test(base)) return new URL(url, base).href;
+    } catch {
+      // Una URL inválida simplemente no produce EPG.
+    }
+    return url;
+  }
+
+  /** Empareja el canal de la lista con un `<channel>` de la guía. */
+  function findEpgChannel(data, item) {
+    if (!data || !item) return null;
+
+    const tvgId = (item.tvgId ?? '').trim();
+    if (tvgId && data.programmes.has(tvgId)) return tvgId;
+
+    const title = (item.title ?? '').trim().toLowerCase();
+    if (!title) return null;
+
+    for (const [id, names] of data.displayNames) {
+      if (names.includes(title)) return id;
+    }
+    for (const [id, names] of data.displayNames) {
+      if (names.some((name) => name && (name.includes(title) || title.includes(name)))) {
+        return id;
+      }
+    }
+    return null;
+  }
+
+  /** Descarga y parsea la guía una sola vez por URL. */
+  async function loadEpg(rawUrl) {
+    const url = resolveEpgUrl(rawUrl);
+    if (!url) return;
+
+    const cached = epgCache.get(url);
+    if (cached) {
+      epgData = cached;
+      epgLoadedUrl = url;
+      return;
+    }
+    if (epgPending.has(url)) return;
+
+    const task = (async () => {
+      const response = await fetch(url, {
+        mode: 'cors',
+        redirect: 'follow',
+        // Una guía que no responde no debe quedar pendiente para siempre.
+        signal: AbortSignal.timeout(15_000)
+      });
+      if (!response.ok) throw new Error('http');
+      const data = parseEpgXml(await response.text());
+      epgCache.set(url, data);
+      return data;
+    })();
+    epgPending.set(url, task);
+
+    try {
+      const data = await task;
+      if (disposed) return;
+      if (resolveEpgUrl(playlist.activeList?.epgUrl ?? null) !== url) return;
+      epgData = data;
+      epgLoadedUrl = url;
+      epgClock = Date.now();
+    } catch {
+      // Sin guía disponible: la barra simplemente no muestra programación.
+      if (!disposed && resolveEpgUrl(playlist.activeList?.epgUrl ?? null) === url) {
+        epgData = null;
+        epgLoadedUrl = url;
+      }
+    } finally {
+      epgPending.delete(url);
+    }
+  }
+
   onMount(() => {
     let alive = true;
 
@@ -941,7 +1131,7 @@
         },
         instance.controlBar.children().length - 1
       );
-      trackButton.addClass('vjs-tracks-button');
+      trackButton.addClass('vjs-track-button');
 
       // Recupera el volumen y el silencio guardados.
       instance.volume(player.volume);
@@ -1122,6 +1312,53 @@
     };
   });
 
+  // Descarga la guía de la lista activa una sola vez (con caché por URL).
+  $effect(() => {
+    const url = epgUrl;
+    if (!url) {
+      epgData = null;
+      epgLoadedUrl = null;
+      return;
+    }
+    if (epgLoadedUrl === resolveEpgUrl(url)) return;
+    epgData = null;
+    void loadEpg(url);
+  });
+
+  // Calcula «Ahora» y «Después» al cambiar de canal o al avanzar el reloj.
+  $effect(() => {
+    const data = epgData;
+    const item = current;
+    const now = epgClock;
+
+    if (!data || !item) {
+      epgNow = null;
+      epgNext = null;
+      return;
+    }
+
+    const channelId = findEpgChannel(data, item);
+    const list = channelId ? (data.programmes.get(channelId) ?? []) : [];
+    if (!list.length) {
+      epgNow = null;
+      epgNext = null;
+      return;
+    }
+
+    const nowProgramme = list.find((entry) => entry.start <= now && entry.stop > now) ?? null;
+    const nextProgramme = list.find((entry) => entry.start > now) ?? null;
+    epgNow = nowProgramme?.title ?? null;
+    epgNext = nextProgramme?.title ?? null;
+  });
+
+  // Refresca «Ahora» mientras la app permanece abierta.
+  onMount(() => {
+    const timer = setInterval(() => {
+      epgClock = Date.now();
+    }, 60_000);
+    return () => clearInterval(timer);
+  });
+
   // Cambiar de canal (o recargar la lista) actualiza la fuente del reproductor.
   $effect(() => {
     const item = current;
@@ -1140,15 +1377,91 @@
   $effect(() => {
     current;
     trackMenuOpen = false;
+    qrOpen = false;
+  });
+
+  /**
+   * Las URLs de Xtream llevan usuario y contraseña, en la query o en el path.
+   * El QR necesita la URL completa para funcionar, pero el texto visible de la
+   * ventana no tiene por qué exhibirlas.
+   */
+  function maskCredentials(value) {
+    if (!value) return '';
+
+    return value
+      .replace(/([?&](?:username|user|password|pass)=)[^&]*/gi, '$1••••')
+      .replace(/\/(live|movie|series)\/[^/]+\/[^/]+\//i, '/$1/••••/••••/');
+  }
+
+  const qrDisplayUrl = $derived(maskCredentials(current?.url ?? ''));
+
+  // Diálogo nativo: capa superior, foco atrapado, fondo inerte y Esc.
+  $effect(() => {
+    const el = qrDialog;
+    if (!el) return;
+    if (qrOpen && !el.open) el.showModal();
+    else if (!qrOpen && el.open) el.close();
+  });
+
+  // Light-dismiss donde el navegador no soporta `closedby` (Safari).
+  $effect(() => {
+    const el = qrDialog;
+    if (!el) return;
+    return dismissOnOutsideClick(el);
   });
 </script>
 
 <section class="stage" class:stage--empty={!current} aria-label={t('player.nowPlaying')}>
   <div class="stage__bar">
     {#if current}
-      <span class="stage__live" aria-hidden="true"></span>
+      <!-- Solo un stream en directo merece el punto: un MP4 local no emite. -->
+      {#if current.kind === 'hls' || current.kind === 'stream'}
+        <span class="stage__live" aria-hidden="true"></span>
+      {/if}
       <span class="stage__title" title={current.title}>{current.title}</span>
+      {#if epgNow || epgNext}
+        <span class="stage__epg">
+          {#if epgNow}
+            <span class="stage__epg-item" title={epgNow}>
+              <span class="stage__epg-label">{t('epg.now')}</span>
+              {epgNow}
+            </span>
+          {/if}
+          {#if epgNow && epgNext}
+            <span class="stage__epg-dot" aria-hidden="true">·</span>
+          {/if}
+          {#if epgNext}
+            <span class="stage__epg-item" title={epgNext}>
+              <span class="stage__epg-label">{t('epg.next')}</span>
+              {epgNext}
+            </span>
+          {/if}
+        </span>
+      {/if}
       <div class="stage__badges">
+        {#if current.url}
+          <button
+            class="stage__qr"
+            type="button"
+            aria-label={t('player.qr')}
+            title={t('player.qr')}
+            onclick={openQr}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 19.5h1.5V21H14zM19.5 14H21v1.5h-1.5z"
+                fill="currentColor"
+              />
+            </svg>
+          </button>
+        {/if}
         {#if current.group}
           <span class="stage__group">{current.group}</span>
         {/if}
@@ -1174,28 +1487,7 @@
           onchange={handleLocalSubtitle}
         />
 
-        <button
-          type="button"
-          class="track-fab"
-          aria-label={t('player.tracks')}
-          title={t('player.tracks')}
-          onclick={() => (trackMenuOpen = !trackMenuOpen)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M4 6.5h16M4 12h10M4 17.5h16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-            />
-            <path
-              d="M17 10.5l3 1.5-3 1.5z"
-              fill="currentColor"
-            />
-          </svg>
-          <span>CC</span>
-        </button>
+        
       {/if}
 
       {#if trackMenuOpen}
@@ -1260,7 +1552,25 @@
         <div class="stage__empty">
           <div class="stage__empty-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24">
-              <path d="M9 7v10l8-5-8-5z" fill="currentColor" />
+              <rect
+                x="3.2"
+                y="7.6"
+                width="17.6"
+                height="11.4"
+                rx="2.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+              />
+              <path
+                d="M8.6 4.4 12 7.4l3.4-3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path d="M10.4 11.2v4l3.4-2z" fill="currentColor" />
             </svg>
           </div>
           <p class="stage__empty-title">{t('player.empty')}</p>
@@ -1306,3 +1616,43 @@
     </div>
   </div>
 </section>
+
+<dialog
+  class="modal__card qr-card"
+  bind:this={qrDialog}
+  closedby="any"
+  aria-labelledby="qr-title"
+  aria-describedby="qr-hint"
+  onclose={() => (qrOpen = false)}
+>
+  <header class="modal__head">
+    <h2 id="qr-title">{t('player.qrTitle')}</h2>
+    <button
+      class="icon-btn"
+      type="button"
+      aria-label={t('actions.close')}
+      onclick={() => (qrOpen = false)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M6 6l12 12M18 6L6 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </header>
+  <p class="modal__body" id="qr-hint">{t('player.qrHint')}</p>
+  <div class="qr-card__frame">
+    {#if qrDataUrl}
+      <img class="qr-card__image" src={qrDataUrl} alt={t('player.qrTitle')} />
+    {:else}
+      <span class="stage__spinner" aria-hidden="true"></span>
+    {/if}
+  </div>
+  {#if current?.url}
+    <code class="qr-card__url">{qrDisplayUrl}</code>
+  {/if}
+</dialog>

@@ -5,11 +5,14 @@
   "actions": {
     "close": "Close",
     "cancel": "Cancel",
+    "more": "More options",
     "toggleSidebar": "Show or hide the playlist",
-    "chooseList": "Switch playlist"
+    "chooseList": "Switch playlist",
+    "skipToContent": "Skip to content"
   },
   "toolbar": {
     "sourceLabel": "Playlist source",
+    "add": "Add playlist",
     "tabM3u": "M3U / URL",
     "tabXtream": "Xtream Codes",
     "urlLabel": "M3U playlist URL",
@@ -50,13 +53,20 @@
     "stream": "Stream",
     "deleteList": "Delete list",
     "deleteListConfirm": "Delete list “{name}”? {count} channels will be removed and this cannot be undone.",
-    "deleteAll": "Delete all",
-    "deleteAllConfirm": "Delete ALL data? All playlists, channels, favorites and history will be removed. This cannot be undone."
+    "deleteAll": "Delete all data",
+    "deleteAllConfirm": "Delete ALL data? All playlists, channels, favorites and history will be removed. This cannot be undone.",
+    "hideChannel": "Hide channel",
+    "showChannel": "Show channel",
+    "hideGroup": "Hide group",
+    "showGroup": "Show group",
+    "showHidden": "Show hidden",
+    "hideHidden": "Hide hidden",
+    "allHidden": "All channels are hidden"
   },
   "player": {
     "nowPlaying": "Player",
     "empty": "Select a channel to start",
-    "emptyHint": "Pick an item from the playlist on the right.",
+    "emptyHint": "Pick a channel from the playlist.",
     "pictureInPicture": "Picture in picture",
     "pipUnsupported": "This browser does not support picture in picture.",
     "pipFailed": "Picture in picture could not be enabled.",
@@ -70,7 +80,10 @@
     "audio": "Audio",
     "subtitles": "Subtitles",
     "subtitlesOff": "Off",
-    "addSubtitle": "Add subtitle (.vtt/.srt)"
+    "addSubtitle": "Add subtitle (.vtt/.srt)",
+    "qr": "Share with QR",
+    "qrTitle": "Open on another device",
+    "qrHint": "Scan the code with your phone or VLC to open this stream."
   },
   "errors": {
     "cors": "The playlist could not be downloaded. The server may be blocking the request (CORS) or the URL is unreachable.",
@@ -80,7 +93,10 @@
     "playback": "“{title}” could not be played. Unsupported format or stream is down.",
     "xtreamFields": "Fill in the server, username and password.",
     "xtreamServer": "The server address is not valid.",
-    "playerInit": "The player could not start. Reload the page."
+    "playerInit": "The player could not start. Reload the page.",
+    "qr": "The QR code could not be generated.",
+    "timeout": "The server took too long to respond. Check the URL or try again.",
+    "storageFull": "Browser storage is full. Delete a playlist to keep saving changes."
   },
   "toasts": {
     "loaded": "Playlist loaded: {count, plural, one {# channel} other {# channels}}",
@@ -88,6 +104,9 @@
     "listDeleted": "List deleted",
     "undo": "Undo",
     "dataCleared": "Data cleared",
+    "backupExported": "Backup downloaded",
+    "backupImported": "Backup restored: {lists} playlists, {channels} channels",
+    "backupInvalid": "This file is not a valid Lumen backup.",
     "dismiss": "Dismiss notice"
   },
   "shortcuts": {
@@ -107,7 +126,31 @@
   },
   "theme": {
     "toLight": "Switch to light mode",
-    "toDark": "Switch to dark mode"
+    "toDark": "Switch to dark mode",
+    "accent": "Accent color"
+  },
+  "accent": {
+    "indigo": "Indigo",
+    "emerald": "Emerald",
+    "rose": "Rose",
+    "amber": "Amber",
+    "sky": "Sky blue"
+  },
+  "epg": {
+    "now": "Now",
+    "next": "Next"
+  },
+  "drop": {
+    "title": "Drop to open",
+    "hint": ".m3u/.m3u8 playlists or local videos",
+    "unsupported": "Unsupported format. Drop an .m3u/.m3u8 playlist or a video."
+  },
+  "pwa": {
+    "install": "Install app"
+  },
+  "backup": {
+    "export": "Export backup",
+    "import": "Import backup"
   },
   "language": {
     "label": "Language",

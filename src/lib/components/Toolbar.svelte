@@ -2,7 +2,12 @@
   import { playlist } from '../stores/playlist.svelte.js';
   import { pushToast } from '../stores/toasts.svelte.js';
   import { t } from '../stores/i18n.svelte.js';
+  import { nextTabIndex } from '../utils/keyboard.js';
 
+  // El modal vive aquí; la cabecera solo abre y cierra su estado.
+  let { open = $bindable(false) } = $props();
+
+  let dialog = $state(null);
   let mode = $state('m3u');
   let url = $state('');
   let busy = $state(false);
@@ -12,6 +17,24 @@
   let server = $state('');
   let username = $state('');
   let password = $state('');
+
+  const SOURCE_TABS = ['m3u', 'xtream'];
+
+  // Diálogo nativo: capa superior, foco atrapado, fondo inerte y Esc.
+  $effect(() => {
+    const el = dialog;
+    if (!el) return;
+    if (open && !el.open) {
+      el.showModal();
+      el.querySelector('[data-autofocus]')?.focus();
+    } else if (!open && el.open) {
+      el.close();
+    }
+  });
+
+  function closeSource() {
+    open = false;
+  }
 
   /** Derives a readable playlist name from the URL's last path segment. */
   function nameFromUrl(value) {
@@ -48,11 +71,28 @@
     return endpoint.toString();
   }
 
+  /** Roving tabindex: las flechas mueven foco y selección entre pestañas. */
+  function handleTabsKeydown(event) {
+    const index = SOURCE_TABS.indexOf(mode);
+    const target = nextTabIndex(event.key, index, SOURCE_TABS.length);
+    if (target === -1) return;
+
+    event.preventDefault();
+    const next = SOURCE_TABS[target];
+    mode = next;
+    queueMicrotask(() => document.getElementById(`source-tab-${next}`)?.focus());
+  }
+
   /** Loads and parses a source, keeping all error messages localized. */
   async function loadSource(value, name, sourceUrl = value) {
     busy = true;
     try {
-      const response = await fetch(value, { mode: 'cors', redirect: 'follow' });
+      const response = await fetch(value, {
+        mode: 'cors',
+        redirect: 'follow',
+        // Sin límite, un servidor que no responde deja el botón en «Cargando…».
+        signal: AbortSignal.timeout(20_000)
+      });
       if (!response.ok) {
         pushToast(t('errors.loadFailed', { status: String(response.status) }), 'error');
         return false;
@@ -64,8 +104,13 @@
     } catch (error) {
       // fetch() cannot distinguish CORS from network failures; parsing errors can.
       const kind = error?.message;
+      const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
       const message =
-        kind === 'no-channels' || kind === 'empty' ? t('errors.parse') : t('errors.cors');
+        kind === 'no-channels' || kind === 'empty'
+          ? t('errors.parse')
+          : timedOut
+            ? t('errors.timeout')
+            : t('errors.cors');
       pushToast(message, 'error');
       return false;
     } finally {
@@ -80,7 +125,10 @@
       return;
     }
 
-    if (await loadSource(value, nameFromUrl(value))) url = '';
+    if (await loadSource(value, nameFromUrl(value))) {
+      url = '';
+      closeSource();
+    }
   }
 
   async function loadFromXtream() {
@@ -106,7 +154,7 @@
 
     // No persiste la contraseña: la identidad de la lista omite la query.
     const sourceKey = `xtream:${normalizeServer(server)}:${username.trim()}`;
-    await loadSource(target, name, sourceKey);
+    if (await loadSource(target, name, sourceKey)) closeSource();
   }
 
   async function handleListFile(event) {
@@ -121,6 +169,7 @@
         sourceUrl: null
       });
       pushToast(t('toasts.loaded', { count: list.items.length }), 'success');
+      closeSource();
     } catch {
       pushToast(t('errors.parse'), 'error');
     }
@@ -133,18 +182,49 @@
 
     const count = playlist.addLocalFiles(files, { name: t('playlist.local') });
     pushToast(t('toasts.localAdded', { count }), 'success');
+    closeSource();
   }
 </script>
 
-<section class="toolbar" aria-label={t('toolbar.sourceLabel')}>
+<dialog
+  class="modal__card source-dialog"
+  bind:this={dialog}
+  closedby="any"
+  aria-labelledby="source-title"
+  onclose={() => (open = false)}
+>
+  <header class="modal__head">
+    <h2 id="source-title">{t('toolbar.add')}</h2>
+    <button
+      class="icon-btn"
+      type="button"
+      aria-label={t('actions.close')}
+      onclick={closeSource}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M6 6l12 12M18 6L6 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </header>
+
   <div class="source-bar">
     <div class="source-tabs" role="tablist" aria-label={t('toolbar.sourceLabel')}>
       <button
+        id="source-tab-m3u"
         class="source-tab"
         class:source-tab--active={mode === 'm3u'}
         type="button"
         role="tab"
         aria-selected={mode === 'm3u'}
+        aria-controls="source-panel"
+        tabindex={mode === 'm3u' ? 0 : -1}
+        onkeydown={handleTabsKeydown}
         onclick={() => (mode = 'm3u')}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -159,11 +239,15 @@
         {t('toolbar.tabM3u')}
       </button>
       <button
+        id="source-tab-xtream"
         class="source-tab"
         class:source-tab--active={mode === 'xtream'}
         type="button"
         role="tab"
         aria-selected={mode === 'xtream'}
+        aria-controls="source-panel"
+        tabindex={mode === 'xtream' ? 0 : -1}
+        onkeydown={handleTabsKeydown}
         onclick={() => (mode = 'xtream')}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -181,7 +265,7 @@
       </button>
     </div>
 
-    <div class="source-panel" role="tabpanel">
+    <div class="source-panel" id="source-panel" role="tabpanel" aria-labelledby={`source-tab-${mode}`}>
       {#if mode === 'm3u'}
         <form
           class="source-form"
@@ -219,6 +303,7 @@
             placeholder={t('toolbar.urlPlaceholder')}
             bind:value={url}
             disabled={busy}
+            data-autofocus
           />
           <button class="btn btn--accent" type="submit" disabled={busy}>
             {busy ? t('toolbar.loading') : t('toolbar.load')}
@@ -382,4 +467,4 @@
     aria-hidden="true"
     onchange={handleLocalVideos}
   />
-</section>
+</dialog>

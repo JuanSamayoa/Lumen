@@ -3,6 +3,18 @@ import { parseM3U } from '@iptv/playlist';
 const HLS_PATTERN = /\.m3u8?(?:$|[?#])/i;
 const MEDIA_FILE_PATTERN = /\.(mp4|m4v|webm|ogv|ogg|mkv|mov|avi|flv|3gp)(?:$|[?#])/i;
 
+// Cabecera `#EXTM3U url-tvg="..."`. Algunos proveedores usan también
+// `x-tvg-url` o `tvg-url`; se aceptan los tres.
+const EPG_ATTR_PATTERN = /(?:url-tvg|x-tvg-url|tvg-url)\s*=\s*"([^"]+)"/i;
+
+/** Extrae la URL de la guía XMLTV declarada en la cabecera M3U. */
+export function readEpgUrl(text) {
+  const header = text.match(/^#EXTM3U([^\r\n]*)/i);
+  if (!header) return null;
+  const match = header[1].match(EPG_ATTR_PATTERN);
+  return match ? match[1].trim() || null : null;
+}
+
 let sequence = 0;
 
 /** Generates a stable-ish unique id for lists and playlist items. */
@@ -76,6 +88,7 @@ export function parsePlaylist(text, { name = null, sourceUrl = null } = {}) {
 
   const parsed = parseM3U(text);
   const extendedGroups = readExtendedGroups(text);
+  const epgUrl = readEpgUrl(text);
   const items = [];
   const seenUrls = new Set();
 
@@ -94,6 +107,7 @@ export function parsePlaylist(text, { name = null, sourceUrl = null } = {}) {
       url,
       group: group || null,
       logo,
+      tvgId: (channel.tvgId ?? '').trim() || null,
       kind: streamKind(url),
       origin: 'network'
     });
@@ -107,6 +121,7 @@ export function parsePlaylist(text, { name = null, sourceUrl = null } = {}) {
     id: uid('list'),
     name: name || null,
     sourceUrl: sourceUrl || null,
+    epgUrl,
     createdAt: Date.now(),
     items
   };

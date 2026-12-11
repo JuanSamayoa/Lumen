@@ -1,10 +1,33 @@
 import { localVideoType, parsePlaylist, uid } from '../utils/m3uParser.js';
 import { read, write } from '../utils/storage.js';
+import { t } from './i18n.svelte.js';
+import { pushToast } from './toasts.svelte.js';
 
 /** Lee una lista persistida y garantiza que sea un array. */
 function readList(key) {
   const value = read(key, []);
   return Array.isArray(value) ? value : [];
+}
+
+/** Normaliza para buscar sin tildes ni mayúsculas. */
+export function normalizeText(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** Comprueba si todas las letras de `needle` aparecen en orden. */
+function isSubsequence(needle, haystack) {
+  if (!needle) return true;
+  let index = 0;
+  for (const char of needle) {
+    index = haystack.indexOf(char, index);
+    if (index === -1) return false;
+    index += 1;
+  }
+  return true;
 }
 
 const STATE_KEY = 'playlist.v1';
@@ -26,9 +49,13 @@ class PlaylistStore {
   favorites = $state(readList('favorites'));
   recents = $state(readList('recents'));
 
+  // Claves ocultas: `channel:<id>` y `group:<nombre normalizado>`.
+  hidden = $state(readList('hidden'));
+
   #positions = new Map();
   #stateTimer = null;
   #positionsTimer = null;
+  #storageWarned = false;
 
   activeList = $derived(this.lists.find((list) => list.id === this.activeListId) ?? null);
 
@@ -37,12 +64,8 @@ class PlaylistStore {
   currentItem = $derived(this.items.find((item) => item.id === this.currentId) ?? null);
 
   filteredItems = $derived.by(() => {
-    const needle = this.query.trim().toLowerCase();
-    if (!needle) return this.items;
     return this.items.filter(
-      (item) =>
-        item.title.toLowerCase().includes(needle) ||
-        (item.group ?? '').toLowerCase().includes(needle)
+      (item) => !this.isHidden(item) && this.matchesQuery(item, this.query)
     );
   });
 
@@ -69,6 +92,7 @@ class PlaylistStore {
     if (existing) {
       const locals = existing.items.filter(isLocalItem);
       existing.name = parsed.name ?? existing.name;
+      existing.epgUrl = parsed.epgUrl ?? existing.epgUrl;
       existing.items = [...parsed.items, ...locals];
       this.activeListId = existing.id;
       this.currentId = null;
@@ -76,7 +100,7 @@ class PlaylistStore {
       return existing;
     }
 
-    this.lists.push(parsed);
+    this.lists = [...this.lists, parsed];
     this.activeListId = parsed.id;
     this.currentId = null;
     this.persistState();
@@ -102,14 +126,15 @@ class PlaylistStore {
     }));
 
     if (!this.activeList) {
-      this.lists.push({
+      const list = {
         id: uid('list'),
         name: meta.name ?? null,
         sourceUrl: null,
         createdAt: Date.now(),
         items: []
-      });
-      this.activeListId = this.lists[this.lists.length - 1].id;
+      };
+      this.lists = [...this.lists, list];
+      this.activeListId = list.id;
       this.currentId = null;
     }
 
@@ -161,6 +186,7 @@ class PlaylistStore {
         id: list.id,
         name: list.name,
         sourceUrl: list.sourceUrl,
+        epgUrl: list.epgUrl ?? null,
         createdAt: list.createdAt,
         items: list.items.filter((item) => !isLocalItem(item)).slice(0, MAX_PERSISTED_ITEMS)
       }))
@@ -170,11 +196,20 @@ class PlaylistStore {
       ? this.activeListId
       : (lists[0]?.id ?? null);
 
-    write(STATE_KEY, {
+    const stored = write(STATE_KEY, {
       lists,
       activeListId,
       currentUrl: this.currentItem?.url ?? null
     });
+
+    // Cuota llena: sin aviso el usuario perdería cambios en silencio.
+    if (!stored) this.#warnStorageFull();
+  }
+
+  #warnStorageFull() {
+    if (this.#storageWarned) return;
+    this.#storageWarned = true;
+    pushToast(t('errors.storageFull'), 'error');
   }
 
   persistPositions() {
@@ -192,6 +227,52 @@ class PlaylistStore {
   flush() {
     this.flushState();
     this.flushPositions();
+  }
+
+  /** Búsqueda normalizada: coincidencia directa o subsecuencia difusa. */
+  matchesQuery(item, query = this.query) {
+    const needle = normalizeText(query);
+    if (!needle) return true;
+
+    const haystack = normalizeText(`${item?.title ?? ''} ${item?.group ?? ''}`);
+    if (haystack.includes(needle)) return true;
+
+    // "espn 2" → "espn2" y "epn" siguen encontrándolo aunque falte una letra.
+    const compactNeedle = needle.replace(/\s+/g, '');
+    const compactHaystack = haystack.replace(/\s+/g, '');
+    return isSubsequence(compactNeedle, compactHaystack);
+  }
+
+  isChannelHidden(id) {
+    return this.hidden.includes(`channel:${id}`);
+  }
+
+  isGroupHidden(group) {
+    if (!group) return false;
+    return this.hidden.includes(`group:${normalizeText(group)}`);
+  }
+
+  isHidden(item) {
+    if (!item) return false;
+    return this.isChannelHidden(item.id) || this.isGroupHidden(item.group);
+  }
+
+  #toggleHiddenKey(key) {
+    const next = this.hidden.includes(key)
+      ? this.hidden.filter((entry) => entry !== key)
+      : [...this.hidden, key];
+    this.hidden = next;
+    write('hidden', next);
+  }
+
+  toggleHideChannel(id) {
+    if (!id) return;
+    this.#toggleHiddenKey(`channel:${id}`);
+  }
+
+  toggleHideGroup(group) {
+    if (!group) return;
+    this.#toggleHiddenKey(`group:${normalizeText(group)}`);
   }
 
   /** Alterna el estado de favorito de un canal (persistido). */
@@ -287,6 +368,7 @@ class PlaylistStore {
       currentId: this.currentId,
       favorites: this.favorites,
       recents: this.recents,
+      hidden: this.hidden,
       positions: [...this.#positions.entries()]
     };
 
@@ -308,9 +390,10 @@ class PlaylistStore {
     this.query = '';
     this.favorites = [];
     this.recents = [];
+    this.hidden = [];
     this.#positions.clear();
 
-    for (const key of ['playlist.v1', 'positions.v1', 'favorites', 'recents']) {
+    for (const key of ['playlist.v1', 'positions.v1', 'favorites', 'recents', 'hidden']) {
       try {
         localStorage.removeItem('lumen.' + key);
       } catch {
@@ -338,11 +421,76 @@ class PlaylistStore {
     this.currentId = snapshot.currentId ?? null;
     this.favorites = snapshot.favorites ?? [];
     this.recents = snapshot.recents ?? [];
+    this.hidden = snapshot.hidden ?? [];
     this.#positions = new Map(snapshot.positions ?? []);
     write('favorites', this.favorites);
     write('recents', this.recents);
+    write('hidden', this.hidden);
     this.persistState();
     this.persistPositions();
+  }
+
+  /**
+   * Reemplaza todo el estado con una copia de seguridad validada por App.
+   * Los archivos locales (blob:) nunca forman parte de una copia.
+   */
+  restoreBackup(data) {
+    const lists = (Array.isArray(data?.lists) ? data.lists : [])
+      .filter((list) => list && Array.isArray(list.items) && list.items.length > 0)
+      .map((list) => ({
+        id: list.id ?? uid('list'),
+        name: list.name ?? null,
+        sourceUrl: list.sourceUrl ?? null,
+        epgUrl: list.epgUrl ?? null,
+        createdAt: list.createdAt ?? Date.now(),
+        items: list.items
+          .filter(
+            (item) =>
+              item?.url &&
+              item.origin !== 'local' &&
+              !String(item.url).startsWith('blob:')
+          )
+          .map((item) => ({
+            id: item.id ?? uid('ch'),
+            title: item.title ?? item.url,
+            url: item.url,
+            group: item.group ?? null,
+            logo: item.logo ?? null,
+            tvgId: item.tvgId ?? null,
+            kind: item.kind ?? 'stream',
+            origin: 'network'
+          }))
+      }))
+      .filter((list) => list.items.length > 0);
+
+    this.lists = lists;
+    this.activeListId = lists.some((list) => list.id === data.activeListId)
+      ? data.activeListId
+      : (lists[0]?.id ?? null);
+    this.currentId = null;
+    this.query = '';
+    this.favorites = Array.isArray(data?.favorites)
+      ? data.favorites.filter((url) => typeof url === 'string')
+      : [];
+    this.recents = Array.isArray(data?.recents)
+      ? data.recents.filter((url) => typeof url === 'string')
+      : [];
+    this.hidden = Array.isArray(data?.hidden)
+      ? data.hidden.filter((key) => typeof key === 'string')
+      : [];
+    this.#positions.clear();
+
+    write('favorites', this.favorites);
+    write('recents', this.recents);
+    write('hidden', this.hidden);
+    this.persistState();
+    this.flushState();
+    this.flushPositions();
+
+    return {
+      lists: lists.length,
+      channels: lists.reduce((sum, list) => sum + list.items.length, 0)
+    };
   }
 
   /** Restores the last active list and the last played item from storage. */
@@ -359,6 +507,7 @@ class PlaylistStore {
         id: list.id ?? uid('list'),
         name: list.name ?? null,
         sourceUrl: list.sourceUrl ?? null,
+        epgUrl: list.epgUrl ?? null,
         createdAt: list.createdAt ?? Date.now(),
         items: list.items.map((item) => ({
           id: item.id ?? uid('ch'),
@@ -366,6 +515,7 @@ class PlaylistStore {
           url: item.url,
           group: item.group ?? null,
           logo: item.logo ?? null,
+          tvgId: item.tvgId ?? null,
           kind: item.kind ?? 'stream',
           origin: 'network'
         }))

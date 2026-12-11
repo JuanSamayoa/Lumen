@@ -31,6 +31,29 @@ export function shouldDeferToFocusedControl(target, event) {
 }
 
 /**
+ * Maps a tablist keydown to the index of the tab that should take focus.
+ * Returns -1 for keys the tablist does not handle.
+ */
+export function nextTabIndex(key, index, length) {
+  if (!length) return -1;
+
+  switch (key) {
+    case 'ArrowRight':
+    case 'ArrowDown':
+      return (index + 1) % length;
+    case 'ArrowLeft':
+    case 'ArrowUp':
+      return (index - 1 + length) % length;
+    case 'Home':
+      return 0;
+    case 'End':
+      return length - 1;
+    default:
+      return -1;
+  }
+}
+
+/**
  * Resolves a keydown event against a shortcut map. Modifier combinations are
  * reserved for the browser, so only bare keys are matched.
  */

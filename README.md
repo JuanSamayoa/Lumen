@@ -53,6 +53,19 @@ autorizarlos de forma interactiva. En este repositorio ya están permitidos en
 - **PiP**: botón en la barra de controles y atajo `P`. Si el navegador no lo
   soporta, el botón no se muestra.
 - **i18n**: español por defecto e inglés, con selector en la cabecera.
+- **Búsqueda difusa**: ignora tildes y mayúsculas y tolera letras intermedias
+  (`espn` encuentra `ESPN 2`).
+- **Guía EPG**: si la cabecera `#EXTM3U` declara `url-tvg` (o `x-tvg-url`), se
+  descarga el XMLTV y se muestran «Ahora» y «Después» del canal activo.
+- **Ocultar canales y grupos**: botón de ojo por canal y por grupo, guardado en
+  `lumen.hidden`, con un conmutador para revelarlos y volver a mostrarlos.
+- **Arrastrar y soltar**: suelta archivos `.m3u/.m3u8` o videos sobre la ventana.
+- **Copia de seguridad JSON**: exporta e importa listas, favoritos, recientes,
+  ocultos, tema y color de acento (los archivos locales quedan fuera).
+- **Compartir por QR**: genera un código QR de la URL del canal actual.
+- **Acentos**: cinco paletas (índigo, esmeralda, rosa, ámbar y cielo) con
+  variante propia para cada tema.
+- **PWA**: instalable, con precache de la aplicación y actualización automática.
 
 ### Atajos de teclado
 
@@ -76,7 +89,11 @@ mientras se escribe en un campo o se navega la lista.
   sesión actual: **nunca** se guardan en `localStorage`.
 - Si al cargar una URL aparece un error de red, normalmente es CORS del servidor;
   prueba a descargar el archivo `.m3u` y abrirlo localmente.
-- Video.js se carga de forma diferida para mantener pequeño el bundle inicial.
+- Video.js se carga de forma diferida para mantener pequeño el bundle inicial;
+  `movi-player` (FFmpeg/WebCodecs) solo se descarga cuando un formato no nativo
+  lo necesita, y `qrcode` al abrir el diálogo del QR.
+- El service worker solo se registra en la build de producción:
+  `pnpm build && pnpm preview` permite probar la instalación como PWA.
 
 ## Estructura
 
@@ -86,7 +103,13 @@ mientras se escribe en un campo o se navega la lista.
     ├── pnpm-workspace.yaml
     ├── vite.config.js
     ├── public/
-    │   └── favicon.svg
+    │   ├── favicon.svg
+    │   ├── favicon.ico
+    │   ├── apple-touch-icon-180x180.png
+    │   ├── maskable-icon-512x512.png
+    │   ├── pwa-64x64.png
+    │   ├── pwa-192x192.png
+    │   └── pwa-512x512.png
     └── src/
         ├── main.js
         ├── App.svelte
@@ -106,6 +129,7 @@ mientras se escribe en un campo o se navega la lista.
         │   ├── utils/
         │   │   ├── m3uParser.js
         │   │   ├── keyboard.js
+        │   │   ├── dialog.js
         │   │   ├── storage.js
         │   │   └── videoCapabilities.js
         │   └── locales/

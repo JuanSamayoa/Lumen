@@ -8,7 +8,7 @@
   color-scheme: dark;
 
   /* Superficies */
-  --bg-base: #08080b;
+  --bg-base: #09090b;
   --bg-panel: #111116;
   --bg-elevated: #18181f;
   --bg-hover: #202028;
@@ -28,7 +28,7 @@
   --surface-hover: rgba(255, 255, 255, 0.065);
   --accent-wash: rgba(99, 102, 241, 0.16);
   --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
-  --panel-bg: linear-gradient(180deg, rgba(20, 20, 27, 0.94), rgba(11, 11, 15, 0.96));
+  --panel-bg: rgba(20, 20, 25, 0.4);
   --stage-bg: linear-gradient(180deg, rgba(19, 19, 26, 0.78), rgba(10, 10, 14, 0.92));
   --body-glow: rgba(99, 102, 241, 0.08);
   --modal-backdrop: rgba(4, 4, 7, 0.7);
@@ -40,10 +40,15 @@
   --video-text: #f7f7fa;
   --video-text-muted: #aaaab6;
 
+  /* Cromo del reproductor: el escenario es negro en ambos temas, así que
+     estas superficies tampoco cambian con el tema. */
+  --video-chrome: rgba(24, 24, 31, 0.86);
+  --video-chrome-strong: rgba(9, 9, 13, 0.94);
+
   /* Texto */
-  --text-primary: #f7f7fa;
+  --text-primary: #f4f4f5;
   --text-secondary: #aaaab6;
-  --text-muted: #747484;
+  --text-muted: #8a8a9a;
 
   /* Acento y estados */
   --accent: #6366f1;
@@ -59,19 +64,19 @@
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 16px;
-  --shadow-panel: inset 0 0 0 1px var(--hairline), 0 24px 60px rgba(0, 0, 0, 0.35);
+  --shadow-panel: 0 12px 34px rgba(0, 0, 0, 0.34);
   --shadow-pop: inset 0 0 0 1px var(--hairline), 0 18px 40px rgba(0, 0, 0, 0.45);
   --shadow-modal: inset 0 0 0 1px var(--hairline), 0 34px 90px rgba(0, 0, 0, 0.6);
   --shadow-kbd: inset 0 0 0 1px var(--hairline-strong), 0 2px 0 rgba(0, 0, 0, 0.35);
   --screen-shadow:
-    0 0 46px rgba(99, 102, 241, 0.15),
+    0 0 46px var(--accent-soft),
     0 28px 80px rgba(0, 0, 0, 0.68),
     inset 0 0 0 1px rgba(255, 255, 255, 0.055);
 
   /* Movimiento */
   --ease: 0.18s cubic-bezier(0.2, 0.7, 0.3, 1);
 
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+  font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
   font-size: 13px;
   line-height: 1.45;
@@ -84,7 +89,7 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg-base: #f3f4f8;
+  --bg-base: #f8f9fa;
   --bg-panel: #ffffff;
   --bg-elevated: #f4f5f9;
   --bg-hover: #e9ebf2;
@@ -99,9 +104,9 @@
   --bg-kbd: #eef0f5;
   --logo-bg: #eef0f6;
 
-  --text-primary: #1a1a24;
+  --text-primary: #18181b;
   --text-secondary: #54545f;
-  --text-muted: #82828e;
+  --text-muted: #6f6f7c;
 
   --accent: #5b5ee8;
   --accent-strong: #4f46e5;
@@ -116,7 +121,7 @@
   --surface-soft: rgba(18, 20, 34, 0.04);
   --surface-hover: rgba(18, 20, 34, 0.07);
   --sheen: linear-gradient(180deg, rgba(18, 20, 34, 0.022), transparent);
-  --panel-bg: linear-gradient(180deg, #ffffff, #fbfbfe);
+  --panel-bg: rgba(255, 255, 255, 0.72);
   --stage-bg: linear-gradient(180deg, #ffffff, #f7f8fc);
   --body-glow: rgba(99, 102, 241, 0.09);
   --modal-backdrop: rgba(30, 33, 48, 0.26);
@@ -128,12 +133,12 @@
   --video-text: #f7f7fa;
   --video-text-muted: #b6b6c2;
 
-  --shadow-panel: inset 0 0 0 1px var(--hairline), 0 16px 40px rgba(24, 28, 46, 0.07);
+  --shadow-panel: 0 10px 30px rgba(24, 28, 46, 0.07);
   --shadow-pop: inset 0 0 0 1px var(--hairline), 0 16px 40px rgba(24, 28, 46, 0.16);
   --shadow-modal: inset 0 0 0 1px var(--hairline), 0 30px 70px rgba(24, 28, 46, 0.2);
   --shadow-kbd: inset 0 0 0 1px var(--hairline-strong), 0 1px 0 rgba(24, 28, 46, 0.14);
   --screen-shadow:
-    0 0 40px rgba(99, 102, 241, 0.16),
+    0 0 40px var(--accent-soft),
     0 22px 54px rgba(24, 28, 46, 0.24),
     inset 0 0 0 1px rgba(18, 20, 34, 0.1);
 }
@@ -193,7 +198,7 @@ button {
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.32);
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
   color: var(--text-primary);
 }
 
@@ -249,8 +254,18 @@ input:focus,
 select:focus {
   outline: none;
   box-shadow:
-    inset 0 0 0 1px rgba(99, 102, 241, 0.68),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 68%, transparent),
     0 0 0 3px var(--accent-soft);
+}
+
+/* El anillo de foco de los campos es un box-shadow; en modo de alto contraste
+   se sustituye por un outline real para que siga siendo visible. */
+@media (forced-colors: active) {
+  input:focus,
+  select:focus {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 .sr-only {
@@ -277,16 +292,14 @@ select:focus {
 
 /* ----------------------------------------------------------- topbar */
 
+/* Sin banda ni filo: la cabecera flota sobre el fondo como en una app nativa. */
 .topbar {
   flex: none;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 11px 18px;
-  background: var(--bg-topbar);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: 0 1px 0 var(--hairline);
+  padding: 13px 20px 9px;
+  background: transparent;
 }
 
 .brand {
@@ -302,10 +315,10 @@ select:focus {
   height: 34px;
   padding: 7px;
   border-radius: 10px;
-  background: linear-gradient(145deg, #8589fa, #585be8);
+  background: linear-gradient(145deg, var(--accent-strong), var(--accent));
   color: #fff;
   box-shadow:
-    0 8px 24px rgba(99, 102, 241, 0.32),
+    0 8px 24px var(--accent-soft),
     inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
@@ -317,9 +330,30 @@ select:focus {
 }
 
 .brand__name {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* Enlace de salto: oculto hasta que recibe el foco con el teclado. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 90;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--bg-modal);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-modal);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 .brand__tag {
@@ -409,9 +443,133 @@ select:focus {
   display: none;
 }
 
-.icon-btn--danger:hover {
-  color: #f87171;
-  background: rgba(239, 68, 68, 0.12);
+/* Entrada única a las fuentes: una acción nombrada, no un formulario abierto. */
+.add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 34px;
+  padding: 0 14px 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 26%, transparent);
+  transition:
+    transform var(--ease),
+    box-shadow var(--ease);
+}
+
+.add-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.add-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+/* Selector compacto: solo aparece cuando el panel deja de ser visible. */
+.topbar__list {
+  display: none;
+  max-width: 190px;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+/* Menú «⋯»: popover nativo, así que no hay JS de posicionamiento ni de
+   light-dismiss. El `display` no se declara para no pisar el estado cerrado. */
+.more-menu {
+  position: fixed;
+  inset: 54px 14px auto auto;
+  width: min(286px, calc(100vw - 28px));
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bg-modal);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(18px) saturate(150%);
+  overscroll-behavior: contain;
+}
+
+.more-menu:not(:popover-open) {
+  display: none;
+}
+
+.more-menu::backdrop {
+  background: transparent;
+}
+
+.more-menu__section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  box-shadow: inset 0 -1px 0 var(--hairline);
+}
+
+.more-menu__section:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  box-shadow: none;
+}
+
+.more-menu__label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.more-menu .accent-picker {
+  justify-content: flex-start;
+}
+
+.more-menu__actions {
+  gap: 2px;
+}
+
+.more-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color var(--ease),
+    background var(--ease);
+}
+
+.more-menu__item svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.more-menu__item:hover {
+  color: var(--text-primary);
+  background: var(--surface-hover);
 }
 
 /* --------------------------------------------------------- language */
@@ -440,7 +598,8 @@ select:focus {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  padding: 5px 7px;
+  min-height: 24px;
+  padding: 5px 8px;
   border-radius: 8px;
   cursor: pointer;
   transition:
@@ -455,18 +614,13 @@ select:focus {
 
 .lang__btn--active {
   color: #fff;
-  background: linear-gradient(180deg, rgba(99, 102, 241, 0.44), rgba(99, 102, 241, 0.2));
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 55%, transparent));
   box-shadow:
-    inset 0 0 0 1px rgba(139, 143, 248, 0.28),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent-strong) 28%, transparent),
     0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
 /* ---------------------------------------------------------- toolbar */
-
-.toolbar {
-  flex: none;
-  padding: 13px 18px 0;
-}
 
 .source-bar {
   display: flex;
@@ -484,7 +638,6 @@ select:focus {
   background: var(--bg-tabs);
   box-shadow: inset 0 0 0 1px var(--hairline);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 .source-tab {
@@ -518,9 +671,9 @@ select:focus {
 
 .source-tab--active {
   color: var(--text-primary);
-  background: linear-gradient(180deg, rgba(99, 102, 241, 0.3), rgba(99, 102, 241, 0.1));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 10%, transparent));
   box-shadow:
-    inset 0 0 0 1px rgba(139, 143, 248, 0.24),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent-strong) 24%, transparent),
     0 3px 12px rgba(0, 0, 0, 0.22);
 }
 
@@ -553,7 +706,7 @@ select:focus {
 .source-form:focus-within {
   background: var(--bg-input-focus);
   box-shadow:
-    inset 0 0 0 1px rgba(99, 102, 241, 0.68),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 68%, transparent),
     0 0 0 3px var(--accent-soft);
 }
 
@@ -664,7 +817,7 @@ select:focus {
 .field__control:focus-within {
   background: var(--bg-input-focus);
   box-shadow:
-    inset 0 0 0 1px rgba(99, 102, 241, 0.68),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 68%, transparent),
     0 0 0 3px var(--accent-soft);
 }
 
@@ -735,16 +888,16 @@ select:focus {
 
 .btn--accent {
   color: #fff;
-  background: linear-gradient(180deg, #7d81fa, #5b5ee8);
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
   box-shadow:
-    0 6px 18px rgba(99, 102, 241, 0.3),
+    0 6px 18px var(--accent-soft),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .btn--accent:hover:not(:disabled) {
-  background: linear-gradient(180deg, #8b8ffb, #6669ee);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-strong) 82%, #fff), var(--accent));
   box-shadow:
-    0 9px 24px rgba(99, 102, 241, 0.38),
+    0 9px 24px var(--accent-soft),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
@@ -793,9 +946,9 @@ select:focus {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 344px;
-  gap: 18px;
-  padding: 16px 18px 18px;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 14px;
+  padding: 2px 16px 16px;
 }
 
 /* ------------------------------------------------------- player/stage */
@@ -806,8 +959,9 @@ select:focus {
   min-width: 0;
   min-height: 0;
   border-radius: var(--radius-lg);
-  background: var(--stage-bg);
-  box-shadow: var(--shadow-panel);
+  /* Modo cine: el escenario es negro absoluto en ambos temas. */
+  background: #000;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
   overflow: hidden;
 }
 
@@ -819,8 +973,9 @@ select:focus {
   min-width: 0;
   height: 48px;
   padding: 0 14px;
-  background: var(--sheen);
-  box-shadow: inset 0 -1px 0 var(--hairline);
+  color: var(--video-text);
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .stage__live {
@@ -829,7 +984,7 @@ select:focus {
   height: 6px;
   border-radius: 50%;
   background: var(--accent-strong);
-  box-shadow: 0 0 10px rgba(139, 143, 248, 0.8);
+  box-shadow: 0 0 10px var(--accent-soft);
 }
 
 .stage__title {
@@ -837,6 +992,7 @@ select:focus {
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  color: var(--video-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -868,14 +1024,15 @@ select:focus {
   max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--text-muted);
-  background: var(--surface-soft);
+  color: var(--video-text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 .stage__mode {
   color: var(--accent-strong);
-  background: rgba(99, 102, 241, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.25);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 /* El reproductor manda: negro absoluto y un halo índigo muy contenido. */
@@ -886,7 +1043,8 @@ select:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(12px, 1.6vw, 20px);
+  /* Sin marco ni relleno: la imagen es la superficie de la app. */
+  padding: 0;
   background: #000;
 }
 
@@ -895,10 +1053,9 @@ select:focus {
   width: 100%;
   aspect-ratio: 16 / 9;
   max-height: 100%;
-  border-radius: 14px;
+  border-radius: 0;
   overflow: hidden;
   background: #000;
-  box-shadow: var(--screen-shadow);
 }
 
 .video-holder {
@@ -967,9 +1124,8 @@ select:focus {
 }
 
 .stage__empty-mark svg {
-  width: 23px;
-  height: 23px;
-  margin-left: 2px;
+  width: 26px;
+  height: 26px;
 }
 
 .stage__empty-title {
@@ -1001,7 +1157,6 @@ select:focus {
     radial-gradient(circle at 50% 40%, rgba(99, 102, 241, 0.09), transparent 55%),
     rgba(7, 7, 10, 0.94);
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 .stage__software--loading {
@@ -1087,16 +1242,17 @@ select:focus {
   bottom: 8px;
   width: auto;
   height: 46px;
-  padding: 0 6px;
+  padding: 0 8px;
   align-items: center;
   border-radius: 12px;
   font-size: 12px;
-  background: linear-gradient(180deg, rgba(24, 24, 31, 0.86), rgba(9, 9, 13, 0.94));
+  /* Los menús de ajustes salen de la barra: no deben recortarse. */
+  overflow: visible;
+  background: linear-gradient(180deg, var(--video-chrome), var(--video-chrome-strong));
   box-shadow:
     0 12px 30px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
 }
 
 /* Botones: círculo de hover y un icono algo mayor. */
@@ -1104,7 +1260,7 @@ select:focus {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--video-text-muted);
   transition:
     background var(--ease),
     color var(--ease);
@@ -1112,8 +1268,24 @@ select:focus {
 
 .stage .video-js .vjs-button:hover,
 .stage .video-js .vjs-button:focus-visible {
-  color: #fff;
+  color: var(--video-text);
+  /* Velo translúcido: el escenario es negro, así que no depende del tema. */
   background: rgba(255, 255, 255, 0.1);
+}
+
+/* Un solo «LIVE»: Video.js añade el suyo además del nativo. */
+.stage .video-js .vjs-seek-to-live-control {
+  display: none;
+}
+
+.stage .video-js .vjs-live-control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stage .video-js .vjs-menu {
+  z-index: 3;
 }
 
 .stage .video-js .vjs-button > .vjs-icon-placeholder::before {
@@ -1123,7 +1295,9 @@ select:focus {
 
 /* Progreso: 4px en reposo, 6px al pasar el cursor. */
 .stage .video-js .vjs-progress-control {
+  flex: 1 1 auto;
   height: 36px;
+  margin: 0 12px;
 }
 
 .stage .video-js .vjs-progress-holder {
@@ -1182,7 +1356,8 @@ select:focus {
 /* Tiempo tabular: los dígitos no bailan al cambiar de segundo. */
 .stage .video-js .vjs-time-control,
 .stage .video-js .vjs-time-divider,
-.stage .video-js .vjs-remaining-time {
+.stage .video-js .vjs-remaining-time,
+.stage .video-js .vjs-live-control {
   min-width: 0;
   padding: 0 3px;
   font-size: 11.5px;
@@ -1260,7 +1435,9 @@ select:focus {
   min-width: 0;
   min-height: 0;
   border-radius: var(--radius-lg);
+  /* Cristal esmerilado: el panel deja ver el fondo, no lo tapa. */
   background: var(--panel-bg);
+  backdrop-filter: blur(20px) saturate(140%);
   box-shadow: var(--shadow-panel);
   overflow: hidden;
 }
@@ -1282,6 +1459,41 @@ select:focus {
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--text-secondary);
+}
+
+.panel__hidden-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  transition:
+    color var(--ease),
+    background var(--ease);
+}
+
+.panel__hidden-toggle svg {
+  width: 13px;
+  height: 13px;
+}
+
+.panel__hidden-toggle:hover {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+
+.panel__hidden-toggle--active {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
 }
 
 .panel__badge {
@@ -1358,6 +1570,33 @@ select:focus {
   transform: translateY(-50%);
 }
 
+.panel__footer {
+  flex: none;
+  padding: 8px 12px 10px;
+  box-shadow: inset 0 1px 0 var(--hairline);
+}
+
+/* Acción global, nombrada: no comparte icono con «borrar lista». */
+.panel__wipe {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color var(--ease),
+    background var(--ease);
+}
+
+.panel__wipe:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
 .panel__search-input {
   width: 100%;
   height: 40px;
@@ -1407,20 +1646,70 @@ select:focus {
   list-style: none;
 }
 
-.channels:focus-visible {
-  outline-offset: -2px;
-}
-
 .channels__group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 11px 9px 5px;
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--text-muted);
+}
+
+.channels__group-name {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.channels__group--hidden .channels__group-name {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.channels__group-hide {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+
+.channels__group-hide svg {
+  width: 13px;
+  height: 13px;
+}
+
+.channels__group:hover .channels__group-hide,
+.channels__group--hidden .channels__group-hide,
+.channels__group-hide--active {
+  opacity: 1;
+}
+
+.channels__group-hide:hover,
+.channels__group-hide:focus-visible {
+  color: var(--warning);
+  background: var(--surface-hover);
+  opacity: 1;
+}
+
+.channels__group-hide--active {
+  color: var(--warning);
 }
 
 .channel {
@@ -1621,7 +1910,15 @@ select:focus {
 }
 
 .channel-row .channel {
-  padding-right: 36px;
+  padding-right: 64px;
+}
+
+.channel-row .channel__hide {
+  position: absolute;
+  right: 34px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
 }
 
 .channel-row .channel__fav {
@@ -1632,8 +1929,56 @@ select:focus {
   z-index: 2;
 }
 
-.channel-row .channel__fav:hover {
+.channel-row .channel__fav:hover,
+.channel-row .channel__hide:hover {
   transform: translateY(calc(-50% - 1px));
+}
+
+.channel-row--hidden .channel {
+  opacity: 0.5;
+}
+
+.channel-row:hover .channel__hide,
+.channel-row--hidden .channel__hide,
+.channel__hide--active {
+  opacity: 1;
+}
+
+.channel-row--hidden .channel__hide,
+.channel__hide--active {
+  color: var(--warning);
+}
+
+.channel__hide {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--ease),
+    color var(--ease),
+    background var(--ease),
+    transform var(--ease);
+}
+
+.channel__hide svg {
+  width: 15px;
+  height: 15px;
+}
+
+.channel__hide:hover,
+.channel__hide:focus-visible {
+  color: var(--warning);
+  background: var(--surface-hover);
+  opacity: 1;
 }
 
 .channel__fav {
@@ -1702,7 +2047,6 @@ select:focus {
   background: var(--bg-toast);
   box-shadow: var(--shadow-pop);
   backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   font-size: 12px;
   pointer-events: auto;
   animation: toast-in 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
@@ -1715,21 +2059,22 @@ select:focus {
   }
 }
 
+/* El tipo se lee por el tinte del filo completo, no por una barra lateral. */
 .toast--error {
   box-shadow:
-    inset 3px 0 0 var(--danger),
+    inset 0 0 0 1px color-mix(in srgb, var(--danger) 42%, transparent),
     var(--shadow-pop);
 }
 
 .toast--success {
   box-shadow:
-    inset 3px 0 0 var(--success),
+    inset 0 0 0 1px color-mix(in srgb, var(--success) 42%, transparent),
     var(--shadow-pop);
 }
 
 .toast--warn {
   box-shadow:
-    inset 3px 0 0 var(--warning),
+    inset 0 0 0 1px color-mix(in srgb, var(--warning) 42%, transparent),
     var(--shadow-pop);
 }
 
@@ -1760,8 +2105,8 @@ select:focus {
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -1785,33 +2130,38 @@ select:focus {
 
 /* ------------------------------------------------------------- modal */
 
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  display: grid;
-  place-items: center;
-  padding: 18px;
+/* `<dialog>` nativo: la capa superior, el foco atrapado, el fondo inerte y
+   la tecla Esc los aporta el navegador; aquí solo queda la presentación. */
+dialog.modal__card {
+  width: min(430px, calc(100vw - 36px));
+  max-width: none;
+  max-height: calc(100dvh - 36px);
+  margin: auto;
+  padding: 18px 20px 20px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-modal);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-modal);
+  backdrop-filter: blur(20px);
+  /* Evita que el scroll del diálogo encadene al documento de fondo. */
+  overscroll-behavior: contain;
+  animation: modal-in 0.16s ease-out;
+}
+
+dialog.modal__card::backdrop {
+  /* ::backdrop no es contenedor de scroll por defecto; con overflow hidden
+     pasa a serlo y respeta overscroll-behavior. */
+  overflow: hidden;
+  overscroll-behavior: contain;
   background: var(--modal-backdrop);
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: modal-in 0.16s ease-out;
 }
 
 @keyframes modal-in {
   from {
     opacity: 0;
   }
-}
-
-.modal__card {
-  width: min(430px, 100%);
-  padding: 18px 20px 20px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-modal);
-  box-shadow: var(--shadow-modal);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
 }
 
 .modal__head {
@@ -1904,6 +2254,19 @@ kbd {
     display: none;
   }
 
+  /* Sin panel a la vista, la lista se cambia desde la cabecera. */
+  .topbar__actions {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topbar__list {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+
   .workspace {
     display: flex;
     flex-direction: column;
@@ -1947,7 +2310,6 @@ kbd {
     pointer-events: auto;
     background: var(--backdrop);
     backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
   }
 
   .sidebar-backdrop {
@@ -1977,7 +2339,22 @@ kbd {
 
 @media (max-width: 640px) {
   .topbar {
+    /* Con cuatro controles la fila cabe; el wrap es la red por si el idioma
+       o el nombre de la lista son largos. */
+    flex-wrap: wrap;
+    gap: 8px;
     padding: 9px 12px;
+  }
+
+  /* En móvil la acción queda como icono: el texto vive en el modal. */
+  .add-btn {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .add-btn span {
+    display: none;
   }
 
   .brand__mark {
@@ -2107,125 +2484,7 @@ kbd {
   }
 }
 
-/* =========================================================
-   BARRA DE VIDEO.JS (LIMPIEZA Y CORRECCIÓN TOTAL)
-   ========================================================= */
-
-/* 1. La píldora flotante (Sin overflow hidden para que los menús no se rompan) */
-.stage .video-js .vjs-control-bar {
-    position: absolute !important;
-    bottom: 16px !important;
-    left: 16px !important;
-    right: 16px !important;
-    height: 48px !important;
-    border-radius: 12px !important;
-    background: rgba(15, 15, 20, 0.95) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    display: flex !important;
-    align-items: center !important;
-    padding: 0 10px !important;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.6) !important;
-    /* IMPORTANTE: permitimos que los menús (ajustes) salgan hacia arriba */
-    overflow: visible !important; 
-}
-
-/* 2. El contenedor de la barra de progreso */
-.stage .video-js .vjs-progress-control {
-    position: static !important;
-    flex: 1 1 auto !important; /* Ocupa todo el espacio sobrante */
-    height: 100% !important;
-    display: flex !important;
-    align-items: center !important;
-    margin: 0 15px !important;
-    min-width: 50px !important; /* Asegura que no desaparezca */
-}
-
-/* 3. La pista de la barra de progreso */
-.stage .video-js .vjs-progress-holder {
-    height: 4px !important;
-    width: 100% !important;
-    margin: 0 !important;
-    background: rgba(255, 255, 255, 0.2) !important;
-    border-radius: 4px !important;
-}
-
-/* 4. El relleno morado */
-.stage .video-js .vjs-play-progress {
-    background: var(--accent-strong) !important;
-    border-radius: 4px !important;
-}
-
-/* 5. Ocultar el puntito blanco feo */
-.stage .video-js .vjs-play-progress::before {
-    display: none !important;
-}
-
-/* 6. Los botones (Play, Volumen, Fullscreen, etc.) */
-.stage .video-js .vjs-control-bar .vjs-control {
-    flex: 0 0 auto !important;
-    height: 100% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    margin: 0 2px !important;
-}
-
-/* 7. El texto de tiempo y LIVE */
-.stage .video-js .vjs-time-control,
-.stage .video-js .vjs-live-control {
-    flex: 0 0 auto !important;
-    font-size: 12px !important;
-    font-variant-numeric: tabular-nums !important;
-    padding: 0 8px !important;
-    color: rgba(255, 255, 255, 0.8) !important;
-}
-
-/* 8. El menú de ajustes flotante (para que no se corte) */
-.stage .video-js .vjs-menu {
-    z-index: 9999 !important;
-}
-
-/* 9. Arreglar el botón de "LIVE" duplicado */
-.stage .video-js .vjs-live-control {
-    display: flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-}
-/* --------------------------------------------------------- pistas (audio/subtítulos) */
-
-.track-fab {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 6;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 11px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(8, 8, 11, 0.82);
-  color: var(--video-text);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  cursor: pointer;
-  transition: background var(--ease), transform var(--ease);
-}
-
-.track-fab:hover {
-  background: rgba(8, 8, 11, 0.92);
-  transform: translateY(-1px);
-}
-
-.track-fab svg {
-  width: 14px;
-  height: 14px;
-}
+/* --------------------------------------------------------- pistas (audio/subtítulos) — menú flotante */
 
 .track-menu {
   position: absolute;
@@ -2241,7 +2500,6 @@ kbd {
   color: var(--video-text);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 18px 40px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2281,9 +2539,9 @@ kbd {
 }
 
 .track-menu__item--active {
-  background: rgba(99, 102, 241, 0.22);
+  background: var(--accent-soft);
   color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(139, 143, 248, 0.35);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-strong) 35%, transparent);
 }
 
 .track-menu__item--upload {
@@ -2314,7 +2572,7 @@ kbd {
 }
 
 /* Video.js: botón de pistas en la barra de control */
-.stage .video-js .vjs-tracks-button .vjs-icon-placeholder {
+.stage .video-js .vjs-track-button .vjs-icon-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2324,6 +2582,429 @@ kbd {
   letter-spacing: 0.04em;
 }
 
-.stage .video-js .vjs-tracks-button .vjs-icon-placeholder::before {
+.stage .video-js .vjs-track-button .vjs-icon-placeholder::before {
   content: 'CC';
+}
+
+/* --------------------------------------------------- accent picker */
+
+/* Dentro del menú hay sitio: el punto crece hasta un objetivo táctil real. */
+.more-menu .accent-dot {
+  width: 24px;
+  height: 24px;
+}
+
+.accent-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  margin-right: 2px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.accent-dot {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dot);
+  cursor: pointer;
+  transition:
+    transform var(--ease),
+    box-shadow var(--ease);
+}
+
+.accent-dot:hover {
+  transform: scale(1.18);
+}
+
+.accent-dot--active {
+  box-shadow:
+    0 0 0 2px var(--bg-base),
+    0 0 0 4px var(--dot);
+}
+
+/* ------------------------------------------------------------- EPG */
+
+.stage__epg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  margin-left: 4px;
+  overflow: hidden;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.stage__epg-item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage__epg-label {
+  margin-right: 3px;
+  color: var(--accent-strong);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stage__epg-dot {
+  flex: none;
+  opacity: 0.5;
+}
+
+/* ------------------------------------------------------ drag & drop */
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 6, 12, 0.5);
+  backdrop-filter: blur(16px) saturate(130%);
+  pointer-events: none;
+}
+
+.drop-overlay__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  min-width: min(360px, 88vw);
+  padding: 34px 40px;
+  border: 1.5px dashed var(--accent-strong);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bg-panel) 74%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 34px 90px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  animation: drop-pop 0.18s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.drop-overlay__icon {
+  width: 40px;
+  height: 40px;
+  color: var(--accent-strong);
+}
+
+.drop-overlay__title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.drop-overlay__hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+@keyframes drop-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 720px) {
+  .stage__epg {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop-overlay__card {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------- QR */
+
+.stage__qr {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--video-text-muted);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition:
+    color var(--ease),
+    background var(--ease),
+    transform var(--ease);
+}
+
+.stage__qr svg {
+  width: 15px;
+  height: 15px;
+}
+
+.stage__qr:hover {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+dialog.qr-card {
+  width: min(360px, calc(100vw - 36px));
+}
+
+/* ---------------------------------------------------------- fuente */
+
+dialog.source-dialog {
+  width: min(470px, calc(100vw - 32px));
+}
+
+/* Dentro del modal no hay fila que repartir: todo se apila. */
+.source-dialog .source-bar {
+  display: block;
+}
+
+.source-dialog .source-tabs {
+  display: flex;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.source-dialog .source-tab {
+  flex: 1;
+  justify-content: center;
+}
+
+/* El panel se apila, pero el formulario conserva su fila interna. */
+.source-dialog .source-panel {
+  display: block;
+}
+
+.source-dialog .source-form {
+  width: 100%;
+  height: 46px;
+}
+
+.source-dialog .source-actions {
+  margin-top: 10px;
+}
+
+.source-dialog .xtream-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.source-dialog .field--server,
+.source-dialog .xtream-form__submit {
+  grid-column: 1 / -1;
+}
+
+.source-dialog .xtream-form__submit {
+  height: 42px;
+}
+
+/* En un móvil los campos de Xtream necesitan la línea completa. */
+@media (max-width: 480px) {
+  .source-dialog .xtream-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.qr-card__frame {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 260px;
+  height: 260px;
+  max-width: 100%;
+  margin: 4px 0 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 18px 40px rgba(0, 0, 0, 0.25);
+}
+
+.qr-card__image {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.qr-card__url {
+  max-width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--bg-input-deep);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  text-align: left;
+  word-break: break-all;
+}
+
+/* Sin hover no hay forma de descubrir estos botones: se dejan visibles. */
+@media (hover: none) {
+  .channel__hide,
+  .channel__fav,
+  .channels__group-hide {
+    opacity: 1;
+  }
+}
+
+/* Fix de contraste para pestañas del panel en Modo Claro */
+[data-theme='light'] .panel__tab {
+  color: #4b5563; /* Gris oscuro legible: 7,4:1 sobre blanco */
+}
+
+[data-theme='light'] .panel__tab:hover {
+  color: #111827;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* El :hover base gana en especificidad, así que el activo lo cubre también. */
+[data-theme='light'] .panel__tab--active,
+[data-theme='light'] .panel__tab--active:hover {
+  color: #ffffff; /* blanco sobre acento sólido: 6,3:1 */
+  background: var(--accent-strong);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* ============================================ pulido de alineación */
+
+/* 1. Barra de Video.js: centrada en vertical, sin tocar su flexbox. */
+.stage .video-js .vjs-control-bar {
+  align-items: center;
+  padding: 0 10px;
+}
+
+/* El progreso absorbe el hueco: se le quita el margen grande que ya no hace falta. */
+.stage .video-js .vjs-progress-control {
+  margin: 0 6px;
+}
+
+/* LIVE y tiempo con relleno propio: no chocan con los botones vecinos. */
+.stage .video-js .vjs-time-control,
+.stage .video-js .vjs-live-control {
+  padding: 0 6px;
+  line-height: 1;
+  align-items: center;
+}
+
+.stage .video-js .vjs-live-control {
+  padding-right: 9px;
+}
+
+.stage .video-js .vjs-time-divider {
+  padding: 0 2px;
+}
+
+/* 3. Panel lateral: lista, lupa y pestañas simétricas. */
+.panel__lists {
+  gap: 6px;
+}
+
+.panel__select {
+  height: 30px;
+  padding: 0 10px;
+}
+
+/* La papelera se pega a la derecha aunque no haya selector de listas. */
+.panel__delete-list {
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.panel__search-input {
+  padding: 0 12px 0 39px;
+}
+
+.panel__search-icon {
+  left: 24px;
+}
+
+/* Las tres pestañas miden exactamente lo mismo y centran su rótulo. */
+.panel__tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 4. Cabecera: acción e iconos comparten eje vertical. */
+.topbar {
+  align-items: center;
+}
+
+.topbar__actions {
+  align-items: center;
+  gap: 8px;
+}
+
+.add-btn {
+  line-height: 1;
+}
+
+.add-btn span {
+  line-height: 1;
+}
+
+
+/* ----------------------- CC nativo restaurado (un solo botón) */
+
+/* 1. Ocultar el botón nativo de subtítulos por defecto */
+.stage .video-js .vjs-subs-caps-button {
+  display: none !important;
+}
+
+/* 2. Restaurar la barra y forzar el espaciador */
+.stage .video-js .vjs-control-bar {
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 10px !important;
+}
+
+/* 3. El espaciador invisible empuja los controles a la derecha */
+.stage .video-js .vjs-spacer {
+  flex: 1 1 auto !important;
+  min-width: 10px;
+}
+
+/* 4. Estilo para el botón CC nativo */
+.stage .video-js .vjs-track-button {
+  width: 40px;
+  order: 10;
+}
+
+/* El menú se abre hacia arriba, alineado a la derecha de la barra. */
+.track-menu {
+  position: absolute;
+  bottom: 52px;
+  right: 10px;
+  top: auto;
 }

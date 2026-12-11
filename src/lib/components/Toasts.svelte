@@ -1,11 +1,23 @@
 <script>
-  import { dismissToast, toasts } from '../stores/toasts.svelte.js';
+  import {
+    dismissToast,
+    pauseToast,
+    resumeToast,
+    toasts
+  } from '../stores/toasts.svelte.js';
   import { t } from '../stores/i18n.svelte.js';
 </script>
 
-<div class="toasts" aria-live="polite">
-  {#each toasts as toast (toast.id)}
-    <div class="toast toast--{toast.type}">
+<div class="toasts">
+  {#each toasts.items as toast (toast.id)}
+    <div
+      class="toast toast--{toast.type}"
+      role={toast.type === 'error' ? 'alert' : 'status'}
+      onmouseenter={() => pauseToast(toast.id)}
+      onmouseleave={() => resumeToast(toast.id)}
+      onfocusin={() => pauseToast(toast.id)}
+      onfocusout={() => resumeToast(toast.id)}
+    >
       <span class="toast__text">{toast.message}</span>
       {#if toast.action}
         <button

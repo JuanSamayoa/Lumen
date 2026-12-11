@@ -2,14 +2,39 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f0f11" />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Lumen" />
     <meta
       name="description"
       content="Lumen — reproductor web minimalista para listas M3U, streams HLS y videos locales."
     />
     <title>Lumen</title>
+    <script>
+      // Aplica el tema guardado antes del primer pintado: evita el destello
+      // oscuro cuando el usuario eligió el tema claro.
+      try {
+        const theme = JSON.parse(localStorage.getItem('lumen.theme') || '"dark"');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        }
+      } catch {
+        // Sin localStorage (modo privado) se queda el tema oscuro por defecto.
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
